@@ -19,7 +19,7 @@ shop receives exactly the bill.
 > written from 1 Dec 2026.
 
 - **Live app:** https://soller-beryl.vercel.app
-- **Demo video:** _add your video link_
+- **Demo video (2 min):** https://drive.google.com/file/d/1e0PTTS7E4R7_Qz1pczhZkClbW_gHZNMf/view?usp=sharing
 
 ![Landing](docs/screenshots/1-landing.jpg)
 
