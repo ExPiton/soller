@@ -90,7 +90,10 @@ describe("Solana Pay transaction request: GET/OPTIONS /api/pay", () => {
     const r = await get("/api/pay?label=Caf%C3%A9%20Lumen");
     assert.equal(r.status, 200);
     assert.equal(r.body.label, "Café Lumen");
-    assert.match(r.body.icon, /^http:\/\/localhost:\d+\/icon\.svg$/); // https on any public host
+    // http on localhost, https on any public host (wallets want https icons)
+    const { hostname, host } = new URL(BASE);
+    const expected = hostname === "localhost" ? `http://${host}/icon.svg` : `https://${host}/icon.svg`;
+    assert.equal(r.body.icon, expected);
     assert.equal(r.headers.get("access-control-allow-origin"), "*");
   });
   test("default and capped label", async () => {
@@ -178,11 +181,12 @@ describe("GET /api/status", () => {
 
 describe("secrets", () => {
   test("no API key in any response or browser bundle", async () => {
-    const key = process.env.CHECK_SECRET; // pass the key to search for; never printed
-    if (!key) return;
+    // CHECK_SECRET: comma-separated secrets to search for (API keys); never printed.
+    const keys = (process.env.CHECK_SECRET ?? "").split(",").map((k) => k.trim()).filter(Boolean);
+    if (!keys.length) return;
     for (const p of ["/", "/register", "/pay", "/sales", "/setup", "/api/rate?fiat=usd", "/api/pay"]) {
       const text = await (await fetch(BASE + p)).text();
-      assert.ok(!text.includes(key), `key leaked in ${p}`);
+      for (const [i, key] of keys.entries()) assert.ok(!text.includes(key), `secret #${i + 1} leaked in ${p}`);
     }
   });
 });
