@@ -50,10 +50,13 @@ describe("GET /api/rate", () => {
     }
   });
   test("is cached: 10 parallel calls finish fast", async () => {
+    // One server shares its cache; serverless hosts (Vercel) may spread the
+    // calls over cold instances with separate caches, so allow more time there.
+    const limit = new URL(BASE).hostname === "localhost" ? 3000 : 15000;
     const t = Date.now();
     const rs = await Promise.all(Array.from({ length: 10 }, () => get("/api/rate?fiat=eur")));
     assert.ok(rs.every((r) => r.status === 200));
-    assert.ok(Date.now() - t < 3000, `${Date.now() - t}ms`);
+    assert.ok(Date.now() - t < limit, `${Date.now() - t}ms`);
   });
 });
 

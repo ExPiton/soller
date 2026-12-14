@@ -18,7 +18,7 @@ shop receives exactly the bill.
 > Built for the Superteam × CoinGecko **Long Tail** hackathon (Consumer track), December 2026. New project, all code
 > written from 1 Dec 2026.
 
-- **Live app:** _add your deployment URL_
+- **Live app:** https://soller-beryl.vercel.app
 - **Demo video:** _add your video link_
 
 ![Landing](docs/screenshots/1-landing.jpg)
