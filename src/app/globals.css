@@ -1,26 +1,256 @@
 @import "tailwindcss";
 
+/*
+ * Soller design tokens. Concept: "the receipt".
+ * Thermal-paper surfaces, ink type, receipt-printer figures, one loud
+ * Persimmon accent (the sun in the logo), and a green ink PAID stamp.
+ * Brand book: docs/BRAND.md
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --paper: #f3eee3; /* page */
+  --card: #fffcf5; /* receipt surface */
+  --sunk: #ebe4d6; /* wells, pressed keys */
+  --ink: #1a1611; /* text, primary buttons */
+  --on-ink: #fffcf5; /* text on ink */
+  --muted: #675f52; /* secondary text */
+  --faint: #958b7b; /* placeholders, large empty states only */
+  --line: #e1d8c7; /* rules, borders */
+  --brand: #f0532a; /* Persimmon: logo, the one money action per screen */
+  --brand-strong: #d8431d; /* hover, keycap edge */
+  --brand-deep: #b23a17; /* Persimmon as small text on light */
+  --brand-soft: #fce1d6; /* Persimmon tint */
+  --brand-ink: #1a1611; /* text on Persimmon */
+  --ok: #11704a; /* Ledger green: paid, success */
+  --ok-soft: #dcefe3;
+  --warn: #965700;
+  --warn-soft: #f9e8c7;
+  --danger: #b42318;
+  --danger-soft: #fadfda;
+  --shadow-sm: 0 1px 0 rgb(26 22 17 / 0.04), 0 1px 2px rgb(26 22 17 / 0.06);
+  --shadow-lg: 0 1px 1px rgb(26 22 17 / 0.05), 0 14px 32px -14px rgb(26 22 17 / 0.22);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --paper: #12100d;
+    --card: #1c1915;
+    --sunk: #26221c;
+    --ink: #f4eee2;
+    --on-ink: #12100d;
+    --muted: #a99f90;
+    --faint: #6e665a;
+    --line: #322c25;
+    --brand: #ff6b42;
+    --brand-strong: #e85a33;
+    --brand-deep: #ff8e6b;
+    --brand-soft: #3a2017;
+    --brand-ink: #12100d;
+    --ok: #45c48f;
+    --ok-soft: #143326;
+    --warn: #f0aa3c;
+    --warn-soft: #3a2a12;
+    --danger: #ff7a6b;
+    --danger-soft: #3d1a17;
+    --shadow-sm: 0 1px 0 rgb(0 0 0 / 0.3);
+    --shadow-lg: 0 1px 1px rgb(0 0 0 / 0.35), 0 14px 32px -14px rgb(0 0 0 / 0.7);
   }
 }
 
+@theme inline {
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-sunk: var(--sunk);
+  --color-ink: var(--ink);
+  --color-on-ink: var(--on-ink);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-line: var(--line);
+  --color-brand: var(--brand);
+  --color-brand-strong: var(--brand-strong);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-ink: var(--brand-ink);
+  --color-ok: var(--ok);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --font-display: var(--font-bricolage);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --shadow-card: var(--shadow-sm);
+  --shadow-lift: var(--shadow-lg);
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: var(--brand-soft);
+}
+
+/* Brand component classes. Layered so Tailwind utilities can override them. */
+@layer components {
+  .tnum {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Display type: big amounts and headlines. */
+  .display {
+    font-family: var(--font-bricolage), var(--font-geist-sans), sans-serif;
+    font-variation-settings: "wdth" 100;
+    letter-spacing: -0.03em;
+  }
+
+  /* Receipt-printer label: TOTAL, RATE LOCKED, PAY WITH… */
+  .label {
+    font-family: var(--font-geist-mono), ui-monospace, monospace;
+    font-size: 11px;
+    line-height: 16px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* A receipt: paper surface with a torn zigzag bottom edge. Wrap it in
+     .receipt-shadow so the shadow follows the teeth. */
+  .receipt {
+    --tooth: 9px;
+    background: var(--card);
+    border-radius: 20px 20px 0 0;
+    padding-bottom: var(--tooth);
+    -webkit-mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+    mask:
+      conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / calc(var(--tooth) * 2) var(--tooth) repeat-x,
+      linear-gradient(#000 0 0) top / 100% calc(100% - var(--tooth) + 1px) no-repeat;
+  }
+  .receipt-shadow {
+    filter: drop-shadow(0 1px 0.5px rgb(26 22 17 / 0.08)) drop-shadow(0 12px 18px rgb(26 22 17 / 0.1));
+  }
+  @media (prefers-color-scheme: dark) {
+    .receipt-shadow {
+      filter: drop-shadow(0 0 0.5px rgb(255 255 255 / 0.12)) drop-shadow(0 12px 18px rgb(0 0 0 / 0.5));
+    }
+  }
+
+  /* Perforation: the dashed tear line between receipt sections. */
+  .perf {
+    height: 0;
+    border: 0;
+    border-top: 2px dashed var(--line);
+  }
+
+  /* Register keys: tactile, with a visible key edge that travels on press. */
+  .keycap {
+    background: var(--card);
+    border: 1px solid var(--line);
+    box-shadow: 0 3px 0 var(--line);
+    transition:
+      transform 80ms ease,
+      box-shadow 80ms ease,
+      background-color 80ms ease;
+  }
+  .keycap:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--line);
+    background: var(--sunk);
+  }
+  .keycap-brand {
+    background: var(--brand);
+    color: var(--brand-ink);
+    box-shadow: 0 3px 0 var(--brand-strong);
+    transition:
+      transform 80ms ease,
+      box-shadow 80ms ease,
+      filter 120ms ease;
+  }
+  .keycap-brand:hover:not(:disabled) {
+    filter: brightness(1.04);
+  }
+  .keycap-brand:active:not(:disabled) {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 var(--brand-strong);
+  }
+}
+
+@keyframes soller-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.8);
+  }
+}
+.pulse-dot {
+  animation: soller-pulse 1.4s ease-in-out infinite;
+}
+
+/* The PAID stamp lands on the receipt. */
+@keyframes soller-stamp {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) scale(2.2);
+  }
+  55% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(0.94);
+  }
+  75% {
+    transform: rotate(-9deg) scale(1.03);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-9deg) scale(1);
+  }
+}
+.stamp-in {
+  animation: soller-stamp 520ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+@keyframes soller-thunk {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(3px);
+  }
+}
+.thunk {
+  animation: soller-thunk 260ms ease-out 260ms both;
+}
+
+@keyframes soller-print {
+  from {
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(-8px);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+.print-in {
+  animation: soller-print 480ms cubic-bezier(0.2, 0.8, 0.25, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pulse-dot,
+  .stamp-in,
+  .thunk,
+  .print-in {
+    animation: none;
+  }
 }
